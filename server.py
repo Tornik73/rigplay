@@ -53,13 +53,19 @@ def first_run():
     which game presets to add (see starter_apps / set_apps).
     """
     global FIRST_RUN
-    if CONFIG_PATH.exists():
-        return
     import shutil
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    # every start: presets that are new in this version are added; existing files (maybe
+    # edited by the user) are never overwritten, so updates keep the user's presets
     presets = layout.preset_dir(CONFIG_PATH)
-    if (HERE / "presets").is_dir() and not presets.exists():
-        shutil.copytree(HERE / "presets", presets)
+    bundled = HERE / "presets"
+    if bundled.is_dir() and bundled.resolve() != presets.resolve():
+        presets.mkdir(exist_ok=True)
+        for f in bundled.glob("*.json"):
+            if not (presets / f.name).exists():
+                shutil.copyfile(f, presets / f.name)
+    if CONFIG_PATH.exists():   # the user's layout is never replaced
+        return
     cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
     music = [a for a in cfg.get("apps", []) if a.get("name") == STARTER_APP]
     if music:

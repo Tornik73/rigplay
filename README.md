@@ -49,6 +49,8 @@ A small Python server runs on your Windows PC; the phone connects over Wi‑Fi a
 
 No installer wanted? **RigPlay.exe** from the same release runs as is (allow it in the firewall prompt on first start). If the phone can't connect, check that Windows marks your Wi‑Fi as a *Private* network, or tick *Also allow on Public networks* in the installer.
 
+Updating: just install the new version over the old one. Your layout, presets and backups in `%APPDATA%\RigPlay` are kept.
+
 Settings, presets and backups live in `%APPDATA%\RigPlay` (**Open folder** in the window). To keep everything next to the exe instead (portable mode), put a `config.json` beside `RigPlay.exe`. Tick **Start with Windows** to have it ready whenever the PC is on.
 
 ## Quick start (from source)
