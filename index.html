@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
+<!-- iPhone: Share → Add to Home Screen opens it without Safari bars -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RigPlay">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#000000">
 <title>RigPlay</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -19,8 +24,9 @@
     --faint: rgba(235, 235, 245, .3);
     --radius: 26px;
   }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
-  html, body { margin:0; height:100%; overflow:hidden; touch-action:none; background:#000; color:var(--text); font-family:var(--font); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  html, body { margin:0; height:100%; overflow:hidden; touch-action:none; overscroll-behavior:none; -webkit-text-size-adjust:100%;
+               background:#000; color:var(--text); font-family:var(--font); }
 
   body { display:flex; gap:10px;
     padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
@@ -32,7 +38,10 @@
   /* Phone held upright or rotation locked: turn everything sideways */
   @media (orientation: portrait) {
     body { position:fixed; top:0; left:0; width:100vh; height:100vw; width:100dvh; height:100dvw;
-           transform-origin:top left; transform:rotate(90deg) translateY(-100%); }
+           transform-origin:top left; transform:rotate(90deg) translateY(-100%);
+           /* the page is turned 90°: its left edge is the physical top (notch / Dynamic Island),
+              its right edge the physical bottom (home indicator) */
+           padding:max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-top)); }
   }
 
   /* ---------- dock (CarPlay sidebar) */
@@ -234,6 +243,19 @@
     background:rgba(0,0,0,.8); backdrop-filter:blur(10px); font-size:18px; font-weight:600; z-index:10; }
   #overlay small { color:var(--dim); font-weight:400; font-size:14px; }
   #overlay[hidden] { display:none; }
+
+  /* iPhone: how to add the app to the Home Screen */
+  #sheet { position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:rgba(0,0,0,.55); backdrop-filter:blur(14px);
+           -webkit-backdrop-filter:blur(14px); animation:fadeIn .25s var(--ease); }
+  #sheet[hidden] { display:none; }
+  #sheet .card { width:min(440px, 86vw); padding:22px 24px; border-radius:22px; background:rgba(44,44,48,.92);
+                 animation:popIn .4s var(--spring); }
+  #sheet h3 { margin:0 0 12px; font-size:20px; }
+  #sheet ol { margin:0; padding-left:22px; line-height:1.55; font-size:15px; color:var(--dim); }
+  #sheet b { color:#fff; font-weight:600; }
+  #sheet .ok { margin-top:16px; padding:11px; border-radius:12px; text-align:center; font-weight:600; background:#0a84ff; }
+  @keyframes fadeIn { from { opacity:0; } }
+  @keyframes popIn { from { opacity:0; transform:scale(.9); } }
 </style>
 </head>
 <body>
@@ -245,6 +267,15 @@
 </nav>
 <section class="screen"><div class="seg" id="seg"></div><main id="grid"></main><div class="home" id="home"></div></section>
 <div id="overlay"><div>Connecting to PC…</div><small>Check that the server is running</small></div>
+<div id="sheet" hidden><div class="card">
+  <h3>Add RigPlay to the Home Screen</h3>
+  <ol>
+    <li>Tap <b>Share</b> in Safari's toolbar (the square with an arrow; on iOS 26 it's under <b>⋯</b>).</li>
+    <li>Choose <b>Add to Home Screen</b>, keep <b>Open as Web App</b> on, tap <b>Add</b>.</li>
+    <li>Open <b>RigPlay</b> from the Home Screen: no Safari bars, full screen in landscape.</li>
+  </ol>
+  <div class="ok" id="sheetok">OK</div>
+</div></div>
 
 <script>
 // iOS system colours; names are used in config.json
@@ -334,6 +365,9 @@ function openApp(i) {
   save(); buzz(10); render();
 }
 const $ = id => document.getElementById(id);
+// iPhone/iPad (iPadOS reports itself as a Mac with touch)
+const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
 
 function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function buzz(ms) { if (cfg && cfg.haptics && navigator.vibrate) navigator.vibrate(ms); }
@@ -412,6 +446,7 @@ function renderHome() {
   const items = cfg.apps.map((a, i) => ({ a, i }));
   items.push({ a: { name: "Restart PC", icon: "server", color: "graphite" }, sys: "restart" });
   if (window.RigPlay) items.push({ a: { name: "PC Address", icon: "wifi", color: "graphite" }, sys: "address" });  // inside the Android app
+  else if (IOS) { if (!STANDALONE) items.push({ a: { name: "Add to Home", icon: "expand", color: "graphite" }, sys: "addhome" }); }  // no Fullscreen API on iPhone
   else items.push({ a: { name: "Full Screen", icon: "expand", color: "graphite" }, sys: "fullscreen" });
   const nPages = Math.ceil(items.length / 8);
   for (let p = 0; p < nPages; p++) {
@@ -422,6 +457,7 @@ function renderHome() {
       h.append(icon, el("div", "hname")); h.lastChild.textContent = it.a.name;
       if (it.sys === "restart") restartButton(h);
       else if (it.sys === "fullscreen") holdable(h, () => toggleFullscreen(), () => {});
+      else if (it.sys === "addhome") holdable(h, () => { $("sheet").hidden = false; }, () => {});
       else if (it.sys === "address") holdable(h, () => window.RigPlay.changeServer(), () => {});
       else holdable(h, () => openApp(it.i), () => {});
       pg.appendChild(h);
@@ -729,8 +765,17 @@ function toggleFullscreen() {
   } else document.exitFullscreen?.();
 }
 async function keepAwake() { try { await navigator.wakeLock?.request("screen"); } catch {} }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") keepAwake(); else releaseAll(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") { releaseAll(); return; }
+  keepAwake();
+  // iOS freezes background pages: the socket can be dead without onclose, so reconnect right away
+  if (ws && ws.readyState !== WebSocket.OPEN) { ws.onclose = null; try { ws.close(); } catch {} connect(); }
+});
 document.addEventListener("contextmenu", e => e.preventDefault());
+// iOS Safari ignores user-scalable=no: block pinch zoom (touch-action:none already stops double-tap zoom)
+["gesturestart", "gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+$("sheetok").onclick = () => { $("sheet").hidden = true; };
+$("sheet").onclick = e => { if (e.target.id === "sheet") $("sheet").hidden = true; };
 keepAwake();
 // installable app (needs a secure context: https, localhost, or the Chrome flag described in the README)
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

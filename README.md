@@ -1,6 +1,6 @@
 # RigPlay
 
-Turn an Android phone into a **sim racing button box** with a CarPlay-style interface.
+Turn an Android phone or an iPhone into a **sim racing button box** with a CarPlay-style interface.
 A small Python server runs on your Windows PC; the phone connects over Wi‑Fi and every tap becomes a key press in the game. It also shows what's playing on the PC and controls the volume of the PC, the game and YouTube separately.
 
 ![Stage page of the AC Rally app](docs/screenshots/stage.png)
@@ -17,7 +17,7 @@ A small Python server runs on your Windows PC; the phone connects over Wi‑Fi a
 - **Macros**: one tap runs a key sequence. For example, Restart opens the pause menu, walks down to *Restart* and confirms it.
 - **Now playing**: cover art, title and artist, with progress and seeking for any player Windows knows about (Spotify, YouTube or Yandex Music in a browser, Apple Music, VLC…). Animations are in the style of Apple Music.
 - **Volume**: separate sliders for the PC, the game and the browser, the same as in the Windows Volume mixer.
-- **Works in the browser** or installed as a full-screen landscape app (PWA). An optional Android wrapper app is included.
+- **Works in the browser** or installed as a full-screen landscape app (PWA), on Android and iPhone. An optional Android wrapper app is included.
 - **No drivers needed**: presses are sent as real keyboard scan codes, so they work whatever input language is active. vJoy is optional.
 - **Auto-reload**: edit the config or code and the server restarts itself; the phone reconnects on its own.
 
@@ -32,7 +32,7 @@ A small Python server runs on your Windows PC; the phone connects over Wi‑Fi a
 
 - Windows 10 or 11 on the PC that runs the game
 - Python 3.10 or newer ([python.org](https://www.python.org/downloads/)); tick **Add python.exe to PATH** during setup
-- An Android phone with Chrome, on the same network as the PC
+- An Android phone with Chrome, or an iPhone with Safari (iOS 16.4 or newer), on the same network as the PC
 
 ## Quick start
 
@@ -71,6 +71,29 @@ Installed, it gets its own icon, opens full screen in landscape and has no brows
 3. **Find it**: it appears in the app list as **RigPlay**. If it isn't on the home screen, drag it there from the app list. On Xiaomi, Huawei and Honor phones, allow Chrome to create home screen shortcuts (Settings → Apps → Chrome → Permissions) and install again. `chrome://webapks` lists the installed web apps.
 
 > **Tip:** the installed app is tied to the PC's IP address. Give the PC a fixed address in your router (DHCP reservation) so the app keeps working.
+
+## iPhone
+
+On an iPhone the app runs as a Home Screen web app from Safari. No certificate is needed for that.
+
+1. Open `http://<pc-ip>:8765` in **Safari** (scan the QR code with the Camera app). Other browsers on iOS can't add web apps that open full screen.
+2. Tap **Share** (on iOS 26 it's under **⋯**) → **Add to Home Screen**, keep **Open as Web App** on, tap **Add**. The Home screen tile **Add to Home** in RigPlay shows the same steps.
+3. Open **RigPlay** from the Home Screen. It opens without Safari bars; hold the phone sideways (or keep it upright with rotation lock on, the page turns itself).
+
+What's different from Android:
+
+- **Screen lock**: over `http` iOS doesn't let the page keep the screen on. Set Settings → Display & Brightness → **Auto-Lock → Never** while you race, or use the https address below (iOS 18.4+ keeps the screen on there).
+- **No vibration**: Safari has no vibration API, so taps have no haptic feedback.
+- **No Full Screen tile**: iPhone Safari can't go full screen from a page; the Home Screen web app is the full-screen mode.
+
+**Optional, https on iPhone** (keeps the screen on, opens offline with "Connecting to PC…"):
+
+1. Open `http://<pc-ip>:8765/ca.crt` in **Safari** → **Allow** the configuration profile download.
+2. Settings → **Profile Downloaded** (top of Settings) → **Install** → enter the passcode → **Install**.
+3. Settings → General → About → **Certificate Trust Settings** → turn on **RigPlay local CA**. Without this step Safari still shows a warning.
+4. Open `https://<pc-ip>:8443` in Safari and add it to the Home Screen as above. Remove the old `http` icon if you added one.
+
+To remove the certificate later: Settings → General → VPN & Device Management → *RigPlay local CA* → Remove Profile.
 
 **About the certificate:** the certificate authority is created on your PC (`certs/`) on first start. It is limited by name constraints to private network addresses (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`, `127.0.0.1`), so it can't be used to impersonate any website on the internet. Still, **never share or commit `certs/ca.key`** (it is in `.gitignore`). To remove trust later, go to Settings → Trusted credentials → User and delete *RigPlay local CA* (older setups may show an earlier name).
 
@@ -183,7 +206,9 @@ Media keys always go to Windows, whichever window is focused: `volume_up`, `volu
 | "No media info" on the music card | Run `install.bat`; it ends by running `python media.py`, which lists the players Windows sees. |
 | Volume tile says "Not playing right now" | That app has no sound at the moment. Run `python mixer.py` while it plays to see its process name, and put it in `apps`. |
 | "Run install.bat on the PC" on volume tiles | The `pycaw` package is missing for the Python that `start.bat` uses. |
-| `https://…:8443` shows a certificate warning | The CA certificate isn't installed on the phone, or the PC's IP is not a private address. |
+| `https://…:8443` shows a certificate warning | The CA certificate isn't installed on the phone, or the PC's IP is not a private address. On iPhone, also turn it on in Certificate Trust Settings. |
+| iPhone: the app shows Safari bars | It was opened in Safari, not from the Home Screen, or was added from Chrome. Add it again from Safari with **Open as Web App** on. |
+| iPhone: "Connecting to PC…" after switching apps | It reconnects by itself within a second or two. If it stays, check that the PC still runs `start.bat`. |
 | Install app does nothing / app not visible | See *Find it* above; check `chrome://webapks`. |
 | A macro stops on the wrong menu item | Increase `gap_ms` or the pauses in the macro. |
 
