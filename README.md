@@ -111,7 +111,7 @@ Installed, RigPlay gets its own icon and opens full screen without browser bars.
 
 Chrome only installs apps from **https** addresses, so the PC also serves RigPlay on port `8443` with its own small certificate authority. You set this up once.
 
-1. **Install the certificate**: open `http://<pc-ip>:8765/ca.crt` in Chrome. Then Settings → Security → Encryption & credentials → **Install a certificate** → **CA certificate** → pick `RigPlay-CA.crt`. (Search the settings for "certificate" if the path differs.)
+1. **Install the certificate**: open `http://<pc-ip>:8765/ca.crt` in Chrome. If Android says it *can't install CA certificates* here, that's normal: the file is already saved to Downloads. Then Settings → Security → Encryption & credentials → **Install a certificate** → **CA certificate** → **Install anyway** → pick `RigPlay-CA.crt` from Downloads. (Search the settings for "certificate" if the path differs.)
 2. **Install the app**: open `https://<pc-ip>:8443` in Chrome → menu ⋮ → **Install app**.
 3. **Find it** in the app list as **RigPlay**. On Xiaomi, Huawei and Honor phones, allow Chrome to create home screen shortcuts (Settings → Apps → Chrome → Permissions) and install again. `chrome://webapks` lists installed web apps.
 

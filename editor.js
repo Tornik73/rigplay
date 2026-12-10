@@ -821,9 +821,9 @@ function installSheet() {
       row(g, "Tap the menu \u22ee \u2192 Install app");
       return;
     }
-    action(group(b, "Step 1", "Lets the phone trust your PC. It was made on your PC just for RigPlay."),
+    action(group(b, "Step 1", "Lets the phone trust your PC. If Android says it can\u2019t install it here, that\u2019s normal: the file is saved, go to step 2."),
            "Download certificate", () => { location.href = "/ca.crt"; });
-    group(b, "Step 2", "Open Settings, search \u201ccertificate\u201d \u2192 Install a certificate \u2192 CA certificate \u2192 Install anyway \u2192 pick the downloaded rigplay file.").remove();
+    group(b, "Step 2", "Open Settings, search \u201ccertificate\u201d \u2192 Install a certificate \u2192 CA certificate \u2192 Install anyway \u2192 pick RigPlay-CA from Downloads.").remove();
     action(group(b, "Step 3", "The app opens over a secure connection. Then tap Install when Chrome offers it (or menu \u22ee \u2192 Install app)."),
            "Open RigPlay app", () => { location.href = `https://${location.hostname}:${cfg.https_port}/`; });
   } });
