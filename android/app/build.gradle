@@ -1,10 +1,10 @@
 plugins { id "com.android.application" }
 
 android {
-    namespace "app.simcarplay"
+    namespace "app.rigplay"
     compileSdk 34
     defaultConfig {
-        applicationId "app.simcarplay"
+        applicationId "app.rigplay"
         minSdk 24
         targetSdk 34
         versionCode 1

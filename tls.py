@@ -48,8 +48,8 @@ def _ca(folder):
         return (x509.load_pem_x509_certificate(crt.read_bytes()),
                 serialization.load_pem_private_key(key.read_bytes(), None))
     k = ec.generate_private_key(ec.SECP256R1())
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Sim CarPlay local CA"),
-                      x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Sim CarPlay")])
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "RigPlay local CA"),
+                      x509.NameAttribute(NameOID.ORGANIZATION_NAME, "RigPlay")])
     c = (x509.CertificateBuilder()
          .subject_name(name).issuer_name(name)
          .public_key(k.public_key())

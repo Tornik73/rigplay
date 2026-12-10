@@ -1,4 +1,4 @@
-package app.simcarplay;
+package app.rigplay;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -22,7 +22,7 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 
 /**
- * Full-screen landscape shell around the Sim CarPlay page served by the PC.
+ * Full-screen landscape shell around the RigPlay page served by the PC.
  * Asks for the PC address once (e.g. 192.168.1.50:8765) and remembers it.
  */
 public class MainActivity extends Activity {
@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
             getWindow().getAttributes().layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
-        prefs = getSharedPreferences("simcarplay", MODE_PRIVATE);
+        prefs = getSharedPreferences("rigplay", MODE_PRIVATE);
 
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        web.addJavascriptInterface(new Bridge(), "SimCarPlay");
+        web.addJavascriptInterface(new Bridge(), "RigPlay");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
                 + "flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0'>"
                 + "<h2 style='margin:0'>Connecting to PC…</h2>"
                 + "<p style='color:#999'>" + server() + " · start start.bat on the PC</p>"
-                + "<button onclick='SimCarPlay.changeServer()' style='margin-top:16px;padding:12px 22px;border-radius:999px;"
+                + "<button onclick='RigPlay.changeServer()' style='margin-top:16px;padding:12px 22px;border-radius:999px;"
                 + "border:0;background:#333;color:#fff;font-size:16px'>Change PC address</button></body></html>";
     }
 

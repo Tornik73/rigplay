@@ -1,6 +1,6 @@
-// Sim CarPlay service worker: makes the app installable and lets it open
+// RigPlay service worker: makes the app installable and lets it open
 // (showing "Connecting to PC…") even while the PC server is off.
-const CACHE = "simcarplay-v1";
+const CACHE = "rigplay-v1";
 const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", e => {

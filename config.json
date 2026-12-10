@@ -1,5 +1,5 @@
 {
- "title": "Sim CarPlay",
+ "title": "RigPlay",
  "port": 8765,
  "backend": "keyboard",
  "vjoy_device": 1,

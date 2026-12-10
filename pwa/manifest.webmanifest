@@ -1,6 +1,6 @@
 {
-  "name": "Sim CarPlay",
-  "short_name": "Sim CarPlay",
+  "name": "RigPlay",
+  "short_name": "RigPlay",
   "description": "CarPlay-style sim racing button box",
   "start_url": "/",
   "scope": "/",

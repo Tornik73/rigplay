@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
-<title>Sim CarPlay</title>
+<title>RigPlay</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -323,10 +323,10 @@ const pageIcon = (p, i) => p.icon || (PAGE_GUESS.find(([k]) => p.name.toLowerCas
 
 let pageVersion = null;
 let ws, cfg, app = 0, pages = {}, recent = [], atHome = false, toggles = {}, mediaState = null, mediaAt = 0, levels = {}, volOk = true;
-try { app = +(localStorage.getItem("simcarplay.app") || 0); pages = JSON.parse(localStorage.getItem("simcarplay.pages") || "{}");
-      recent = JSON.parse(localStorage.getItem("simcarplay.recent") || "[]"); atHome = localStorage.getItem("simcarplay.home") === "1"; } catch {}
-const save = () => { try { localStorage.setItem("simcarplay.app", app); localStorage.setItem("simcarplay.pages", JSON.stringify(pages));
-  localStorage.setItem("simcarplay.recent", JSON.stringify(recent)); localStorage.setItem("simcarplay.home", atHome ? "1" : "0"); } catch {} };
+try { app = +(localStorage.getItem("rigplay.app") || 0); pages = JSON.parse(localStorage.getItem("rigplay.pages") || "{}");
+      recent = JSON.parse(localStorage.getItem("rigplay.recent") || "[]"); atHome = localStorage.getItem("rigplay.home") === "1"; } catch {}
+const save = () => { try { localStorage.setItem("rigplay.app", app); localStorage.setItem("rigplay.pages", JSON.stringify(pages));
+  localStorage.setItem("rigplay.recent", JSON.stringify(recent)); localStorage.setItem("rigplay.home", atHome ? "1" : "0"); } catch {} };
 // open an app: it floats to the top of the dock, like CarPlay's recent apps
 function openApp(i) {
   releaseAll(); app = i; atHome = false;
@@ -411,7 +411,7 @@ function renderHome() {
   const home = $("home"); home.innerHTML = "";
   const items = cfg.apps.map((a, i) => ({ a, i }));
   items.push({ a: { name: "Restart PC", icon: "server", color: "graphite" }, sys: "restart" });
-  if (window.SimCarPlay) items.push({ a: { name: "PC Address", icon: "wifi", color: "graphite" }, sys: "address" });  // inside the Android app
+  if (window.RigPlay) items.push({ a: { name: "PC Address", icon: "wifi", color: "graphite" }, sys: "address" });  // inside the Android app
   else items.push({ a: { name: "Full Screen", icon: "expand", color: "graphite" }, sys: "fullscreen" });
   const nPages = Math.ceil(items.length / 8);
   for (let p = 0; p < nPages; p++) {
@@ -422,7 +422,7 @@ function renderHome() {
       h.append(icon, el("div", "hname")); h.lastChild.textContent = it.a.name;
       if (it.sys === "restart") restartButton(h);
       else if (it.sys === "fullscreen") holdable(h, () => toggleFullscreen(), () => {});
-      else if (it.sys === "address") holdable(h, () => window.SimCarPlay.changeServer(), () => {});
+      else if (it.sys === "address") holdable(h, () => window.RigPlay.changeServer(), () => {});
       else holdable(h, () => openApp(it.i), () => {});
       pg.appendChild(h);
     });

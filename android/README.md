@@ -1,4 +1,4 @@
-# Sim CarPlay Android app
+# RigPlay Android app
 
 A full-screen landscape wrapper around the page served by `start.bat`.
 

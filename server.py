@@ -1,5 +1,5 @@
 """
-Sim CarPlay server.
+RigPlay server.
 
 The phone opens a page in its browser and sends presses over a WebSocket;
 the server turns them into virtual joystick buttons (vJoy) or key presses.
@@ -118,7 +118,7 @@ class Box:
         self.pulse_ms = cfg.get("pulse_ms", 80)
         self.controls = {}          # id -> control dict
         if "apps" not in cfg:  # old single-game config: wrap it into one app
-            cfg["apps"] = [{"name": cfg.get("title", "Sim CarPlay"), "pages": cfg.pop("pages")}]
+            cfg["apps"] = [{"name": cfg.get("title", "RigPlay"), "pages": cfg.pop("pages")}]
         for a, app in enumerate(cfg["apps"]):
             for p, page in enumerate(app["pages"]):
                 for c, ctl in enumerate(page["controls"]):
@@ -135,7 +135,7 @@ class Box:
         self.held = {}              # (cid, which) -> websocket holding it
 
     def client_config(self):
-        return {"title": self.cfg.get("title", "Sim CarPlay"),
+        return {"title": self.cfg.get("title", "RigPlay"),
                 "haptics": self.cfg.get("haptics", True),
                 "apps": self.cfg["apps"]}
 
@@ -393,7 +393,7 @@ def main():
     async def ca_cert(request):
         return web.FileResponse(tls.ca_path(certs), headers={
             "Content-Type": "application/x-x509-ca-cert",
-            "Content-Disposition": 'attachment; filename="SimCarPlay-CA.crt"'})
+            "Content-Disposition": 'attachment; filename="RigPlay-CA.crt"'})
     app.router.add_get("/ca.crt", ca_cert)
 
     ctx = None

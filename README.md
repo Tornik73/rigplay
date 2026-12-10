@@ -1,4 +1,4 @@
-# Sim CarPlay
+# RigPlay
 
 Turn an Android phone into a **sim racing button box** with a CarPlay-style interface.
 A small Python server runs on your Windows PC; the phone connects over Wi‑Fi and every tap becomes a key press in the game. It also shows what's playing on the PC and controls the volume of the PC, the game and YouTube separately.
@@ -36,7 +36,7 @@ A small Python server runs on your Windows PC; the phone connects over Wi‑Fi a
 
 ## Quick start
 
-1. **Get the code**: `git clone https://github.com/<you>/sim-carplay.git`, or download the ZIP from GitHub and unpack it.
+1. **Get the code**: `git clone https://github.com/<you>/rigplay.git`, or download the ZIP from GitHub and unpack it.
 2. **Install dependencies**: double-click `install.bat`. It installs the packages for the same Python that `start.bat` uses and then checks the music and volume features.
 3. **Start the server**: double-click `start.bat`. Leave the window open. On first launch Windows asks about the firewall: allow **private networks**.
 4. The window shows something like this:
@@ -62,17 +62,17 @@ That's all you need to play. Installing it as an app (next section) is optional.
 Installed, it gets its own icon, opens full screen in landscape and has no browser bars. Chrome only installs apps from **https** addresses, so the server also runs on port `8443` with its own small certificate authority. You set this up once.
 
 1. **Install the certificate on the phone**
-   - Open `http://<pc-ip>:8765/ca.crt` in Chrome. This downloads `SimCarPlay-CA.crt`.
-   - Settings → Security (and privacy) → Encryption & credentials → **Install a certificate** → **CA certificate** → confirm the warning → pick `SimCarPlay-CA.crt`.
+   - Open `http://<pc-ip>:8765/ca.crt` in Chrome. This downloads `RigPlay-CA.crt`.
+   - Settings → Security (and privacy) → Encryption & credentials → **Install a certificate** → **CA certificate** → confirm the warning → pick `RigPlay-CA.crt`.
      (The menu path differs a little between phone makers; search the settings for "certificate".)
 2. **Install the app**
    - Open `https://<pc-ip>:8443` in Chrome. It should load without a certificate warning.
    - Menu ⋮ → **Install app**.
-3. **Find it**: it appears in the app list as **Sim CarPlay**. If it isn't on the home screen, drag it there from the app list. On Xiaomi, Huawei and Honor phones, allow Chrome to create home screen shortcuts (Settings → Apps → Chrome → Permissions) and install again. `chrome://webapks` lists the installed web apps.
+3. **Find it**: it appears in the app list as **RigPlay**. If it isn't on the home screen, drag it there from the app list. On Xiaomi, Huawei and Honor phones, allow Chrome to create home screen shortcuts (Settings → Apps → Chrome → Permissions) and install again. `chrome://webapks` lists the installed web apps.
 
 > **Tip:** the installed app is tied to the PC's IP address. Give the PC a fixed address in your router (DHCP reservation) so the app keeps working.
 
-**About the certificate:** the certificate authority is created on your PC (`certs/`) on first start. It is limited by name constraints to private network addresses (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`, `127.0.0.1`), so it can't be used to impersonate any website on the internet. Still, **never share or commit `certs/ca.key`** (it is in `.gitignore`). To remove trust later, go to Settings → Trusted credentials → User and delete *Sim CarPlay local CA* (called *Button Box local CA* if you set it up before the rename).
+**About the certificate:** the certificate authority is created on your PC (`certs/`) on first start. It is limited by name constraints to private network addresses (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`, `127.0.0.1`), so it can't be used to impersonate any website on the internet. Still, **never share or commit `certs/ca.key`** (it is in `.gitignore`). To remove trust later, go to Settings → Trusted credentials → User and delete *RigPlay local CA* (older setups may show an earlier name).
 
 ## Optional: Android app
 
@@ -210,4 +210,4 @@ Run `python media.py` or `python mixer.py` on their own for diagnostics.
 
 ## Notes
 
-- CarPlay is a trademark of Apple Inc. Sim CarPlay is an independent hobby project, not affiliated with or endorsed by Apple, Kunos Simulazioni or any game publisher. Game names are used only to label the preset layouts.
+- CarPlay is a trademark of Apple Inc. RigPlay is an independent hobby project, not affiliated with or endorsed by Apple, Kunos Simulazioni or any game publisher. Game names are used only to label the preset layouts.
