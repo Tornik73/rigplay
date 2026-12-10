@@ -1,0 +1,46 @@
+{
+ "rigplay": "preset",
+ "version": 1,
+ "game": "Assetto Corsa Rally",
+ "author": "RigPlay",
+ "app": {
+  "name": "AC Rally",
+  "icon": "rally",
+  "pages": [
+   {
+    "name": "Stage",
+    "cols": 4,
+    "controls": [
+     { "type": "toggle", "label": "Ignition", "color": "red", "guard": true, "key": "num7", "btn": 6 },
+     { "type": "button", "label": "Starter", "rows": 2, "style": "start", "key": "num8", "btn": 7 },
+     { "type": "button", "label": "Go / Enter", "color": "green", "key": "enter" },
+     { "type": "button", "label": "Restart", "color": "amber", "macro": [ "esc", 500, "down", "down", "down", "down", "down", "down", 250, "enter", 500, "up", 150, "enter" ], "hold_ms": 30, "gap_ms": 30 },
+     { "type": "toggle", "label": "Lights", "color": "yellow", "key": "num4", "btn": 2 },
+     { "type": "toggle", "label": "Wipers", "color": "cyan", "key": "num5", "btn": 4 },
+     { "type": "button", "label": "Recover", "color": "amber", "key": "num9", "btn": 19 }
+    ]
+   },
+   {
+    "name": "Keyboard",
+    "cols": 3,
+    "controls": [
+     { "type": "button", "label": "Esc", "color": "red", "key": "esc" },
+     { "type": "button", "label": "Up", "color": "graphite", "key": "up" },
+     { "type": "button", "label": "Enter", "color": "green", "key": "enter" },
+     { "type": "button", "label": "Left", "color": "graphite", "key": "left" },
+     { "type": "button", "label": "Down", "color": "graphite", "key": "down" },
+     { "type": "button", "label": "Right", "color": "graphite", "key": "right" }
+    ]
+   },
+   {
+    "name": "Sound",
+    "cols": 3,
+    "controls": [
+     { "type": "volume", "label": "Game", "icon": "gamepad", "color": "green", "apps": [ "rally" ] },
+     { "type": "volume", "label": "PC", "color": "blue", "target": "master" },
+     { "type": "volume", "label": "YouTube", "color": "red", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ] }
+    ]
+   }
+  ]
+ }
+}

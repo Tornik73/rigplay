@@ -6,6 +6,7 @@ the server turns them into virtual joystick buttons (vJoy) or key presses.
 
 Run:  python server.py            (uses config.json next to it)
       python server.py my.json    (another config)
+      python desktop.py           (same server in a window with a QR code; this is RigPlay.exe)
 """
 import asyncio
 import hashlib
@@ -14,16 +15,47 @@ import json
 import socket
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 from aiohttp import web, WSMsgType
 
-HERE = Path(__file__).resolve().parent
-CONFIG_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "config.json"
+FROZEN = getattr(sys, "frozen", False)          # running as RigPlay.exe (PyInstaller)
+HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))   # page, icons, defaults
+
+
+def data_dir():
+    """Where config.json, presets, backups and certificates live (must be writable).
+
+    Source checkout: next to server.py. RigPlay.exe: next to the exe if a config.json is
+    already there (portable), otherwise %APPDATA%\\RigPlay.
+    """
+    if not FROZEN:
+        return HERE
+    exe_dir = Path(sys.executable).resolve().parent
+    if (exe_dir / "config.json").exists():
+        return exe_dir
+    return Path(os.environ.get("APPDATA", Path.home())) / "RigPlay"
+
+
+DATA = data_dir()
+CONFIG_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].endswith(".json") else DATA / "config.json"
+
+
+def first_run():
+    """RigPlay.exe on a new PC: copy the default config and presets out of the exe."""
+    if CONFIG_PATH.exists():
+        return
+    import shutil
+    CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(HERE / "config.json", CONFIG_PATH)
+    if (HERE / "presets").is_dir() and not (DATA / "presets").exists():
+        shutil.copytree(HERE / "presets", DATA / "presets")
 
 
 # ---------------------------------------------------------------- output
 
 import keys  # noqa: E402
+import layout  # noqa: E402
 import media  # noqa: E402
 import mixer  # noqa: E402
 import tls  # noqa: E402
@@ -137,6 +169,8 @@ class Box:
     def client_config(self):
         return {"title": self.cfg.get("title", "RigPlay"),
                 "haptics": self.cfg.get("haptics", True),
+                "backend": self.backend.kind,
+                "editor": self.cfg.get("editor", True),
                 "apps": self.cfg["apps"]}
 
     async def broadcast(self, msg):
@@ -161,6 +195,9 @@ class Box:
             return
         if msg.get("t") == "vol":
             await self.vol_cmd(msg)
+            return
+        if msg.get("t") == "test" and self.cfg.get("editor", True):
+            asyncio.create_task(self.test_key(str(msg.get("key", ""))))
             return
         ctl = self.controls.get(msg.get("id"))
         if not ctl or ctl["type"] == "nowplaying":
@@ -189,6 +226,18 @@ class Box:
 
         elif ctl["type"] == "encoder" and t == "tap" and which in ("minus", "plus"):
             asyncio.create_task(self.pulse(ctl, which))
+
+    async def test_key(self, combo):
+        """Editor's Test button: tap a key, e.g. while the game waits for a binding."""
+        try:
+            keys.parse(combo)
+        except ValueError:
+            return
+        print(f"  » test key: {combo}", flush=True)
+        if self.backend.kind != "dry":
+            keys.down(combo)
+            await asyncio.sleep(0.08)
+            keys.up(combo)
 
     async def media_loop(self):
         """Poll the active player and the mixer once a second while a phone is connected."""
@@ -266,43 +315,91 @@ RESTART_CODE = 3  # start.bat restarts the server when it exits with this code
 def restart(box):
     for ctl_id, which in list(box.held):  # never leave a button held down
         box.backend.release(box.controls[ctl_id], which)
+    if FROZEN:  # no start.bat around the exe: start a fresh copy of ourselves
+        import subprocess
+        subprocess.Popen([sys.executable, *sys.argv[1:]], close_fds=True)
+        os._exit(0)
     os._exit(RESTART_CODE)
 
 
 def watched():
-    files = list(HERE.glob("*.py")) + [CONFIG_PATH]
+    files = [] if FROZEN else list(HERE.glob("*.py"))
     return {f: f.stat().st_mtime for f in files if f.exists()}
 
 
+def config_mtime():
+    try:
+        return CONFIG_PATH.stat().st_mtime
+    except OSError:
+        return None
+
+
+async def reload_config(app):
+    """config.json changed (layout editor or by hand): rebuild without restarting the process.
+
+    A broken file keeps the old layout running and prints why."""
+    try:
+        cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        new = Box(cfg)
+    except Exception as e:
+        print(f"\n! config.json has a problem, keeping the old layout: {type(e).__name__}: {e}\n", flush=True)
+        return
+    old = app["live"].box
+    for ctl_id, which in list(old.held):
+        old.backend.release(old.controls[ctl_id], which)
+    old.held.clear()
+    app["live"].box = new
+    app["live"].media.cancel()
+    app["live"].media = asyncio.create_task(new.media_loop())
+    print("* config.json changed, layout reloaded", flush=True)
+    for ws in list(old.clients):   # phones reconnect at once and get the new layout
+        await ws.close()
+
+
+PAGE_FILES = ("index.html", "editor.js")
+
+
 def page_version():
-    return hashlib.md5((HERE / "index.html").read_bytes()).hexdigest()[:10]
+    h = hashlib.md5()
+    for name in PAGE_FILES:
+        if (HERE / name).exists():
+            h.update((HERE / name).read_bytes())
+    return h.hexdigest()[:10]
 
 
 async def watch_loop(app):
     """Code/config changed -> restart the server; page changed -> reload the phones."""
-    code, page = watched(), page_version()
+    code, page, conf = watched(), page_version(), config_mtime()
     while True:
         await asyncio.sleep(1)
         try:
-            now, new_page = watched(), page_version()
+            now, new_page, new_conf = watched(), page_version(), config_mtime()
         except OSError:  # file is being written right now
             continue
         if now != code:
             print("\n* files changed, restarting the server...\n", flush=True)
             await asyncio.sleep(0.5)  # let the editor finish writing
-            restart(app["box"])
+            restart(app["live"].box)
+        if new_conf != conf:
+            conf = new_conf
+            await asyncio.sleep(0.3)
+            await reload_config(app)
         if new_page != page:
             page = new_page
             print("* page changed, reloading the phones", flush=True)
-            await app["box"].broadcast({"t": "reload"})
+            await app["live"].box.broadcast({"t": "reload"})
 
 
 async def index(request):
     return web.FileResponse(HERE / "index.html", headers={"Cache-Control": "no-store"})
 
 
+async def editor_js(request):
+    return web.FileResponse(HERE / "editor.js", headers={"Content-Type": "text/javascript", "Cache-Control": "no-store"})
+
+
 async def art(request):
-    data = request.app["box"].np.art
+    data = request.app["live"].box.np.art
     if not data:
         raise web.HTTPNotFound()
     ctype = "image/png" if data[:4] == b"\x89PNG" else "image/jpeg"
@@ -310,7 +407,7 @@ async def art(request):
 
 
 async def ws_handler(request):
-    box: Box = request.app["box"]
+    box: Box = request.app["live"].box
     ws = web.WebSocketResponse(heartbeat=5)
     await ws.prepare(request)
     box.clients.add(ws)
@@ -358,12 +455,16 @@ def show_address(url):
         pass
 
 
-def main():
+def build():
+    """Create the web app. Returns (app, info) where info has the addresses to show."""
+    first_run()
     cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     app = web.Application()
-    app["box"] = Box(cfg)
+    app["live"] = SimpleNamespace(box=Box(cfg), media=None)  # swapped when config.json changes
     app.router.add_get("/", index)
     app.router.add_get("/ws", ws_handler)
+    app.router.add_get("/editor.js", editor_js)
+    layout.setup(app, CONFIG_PATH, cfg.get("editor", True))
     if (HERE / "assets").is_dir():
         app.router.add_static("/assets", HERE / "assets")
     app.router.add_get("/art", art)
@@ -377,18 +478,18 @@ def main():
         app.router.add_get("/" + f.name, serve)
 
     async def start_bg(app):
-        app["media_task"] = asyncio.create_task(app["box"].media_loop())
+        app["live"].media = asyncio.create_task(app["live"].box.media_loop())
         app["watch_task"] = asyncio.create_task(watch_loop(app))
     app.on_startup.append(start_bg)
-    if app["box"].has_np:
+    if app["live"].box.has_np:
         print("Now playing:", "ok" if media.AVAILABLE else
               f"OFF ({media.IMPORT_ERROR}) -> run install.bat")
-    if app["box"].vols:
+    if app["live"].box.vols:
         print("Volume mixer:", "ok" if mixer.AVAILABLE else
               f"OFF ({mixer.error() or 'Windows only'}) -> run install.bat")
     port = cfg.get("port", 8765)
     https_port = cfg.get("https_port", 8443)
-    certs = HERE / "certs"
+    certs = DATA / "certs"
 
     async def ca_cert(request):
         return web.FileResponse(tls.ca_path(certs), headers={
@@ -406,21 +507,32 @@ def main():
         print(f"HTTPS (installable app): OFF ({tls.IMPORT_ERROR}) -> run install.bat")
 
     print(f"Backend: {cfg.get('backend', 'keyboard')}")
+    print(f"Config:  {CONFIG_PATH}")
     ip = lan_ip()
-    show_address(f"http://{ip}:{port}")
-    if ctx:
-        print(f"  Installable app:     https://{ip}:{https_port}")
-        print(f"  Phone certificate:   http://{ip}:{port}/ca.crt   (install once, see README)\n")
+    info = {"ip": ip, "port": port, "https_port": https_port, "tls": ctx,
+            "url": f"http://{ip}:{port}", "https_url": f"https://{ip}:{https_port}" if ctx else None,
+            "ca_url": f"http://{ip}:{port}/ca.crt" if ctx else None}
+    return app, info
 
-    async def serve():
-        runner = web.AppRunner(app)
-        await runner.setup()
-        await web.TCPSite(runner, "0.0.0.0", port).start()
-        if ctx:
-            await web.TCPSite(runner, "0.0.0.0", https_port, ssl_context=ctx).start()
-        await asyncio.Event().wait()
 
-    asyncio.run(serve())
+async def serve(app, info, started=None):
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, "0.0.0.0", info["port"]).start()
+    if info["tls"]:
+        await web.TCPSite(runner, "0.0.0.0", info["https_port"], ssl_context=info["tls"]).start()
+    if started:
+        started()
+    await asyncio.Event().wait()
+
+
+def main():
+    app, info = build()
+    show_address(info["url"])
+    if info["https_url"]:
+        print(f"  Installable app:     {info['https_url']}")
+        print(f"  Phone certificate:   {info['ca_url']}   (install once, see README)\n")
+    asyncio.run(serve(app, info))
 
 
 if __name__ == "__main__":

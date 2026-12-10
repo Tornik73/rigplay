@@ -17,3 +17,8 @@ android/local.properties
 .DS_Store
 Thumbs.db
 .vscode/
+
+# layout editor: previous versions of config.json
+backups/
+config.tmp
+pwa/rigplay.ico

@@ -1,0 +1,21 @@
+{
+ "rigplay": "preset",
+ "version": 1,
+ "author": "RigPlay",
+ "app": {
+  "name": "Music",
+  "icon": "music",
+  "color": "pink",
+  "pages": [
+   {
+    "name": "Music",
+    "cols": 3,
+    "controls": [
+     { "type": "nowplaying", "span": 2, "rows": 2 },
+     { "type": "volume", "label": "PC", "color": "blue", "target": "master" },
+     { "type": "volume", "label": "YouTube", "color": "red", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ] }
+    ]
+   }
+  ]
+ }
+}

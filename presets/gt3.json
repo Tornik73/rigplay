@@ -1,0 +1,68 @@
+{
+ "rigplay": "preset",
+ "version": 1,
+ "game": "Any GT3 sim (ACC, AC, iRacing…)",
+ "author": "RigPlay",
+ "app": {
+  "name": "GT3",
+  "icon": "car",
+  "color": "blue",
+  "pages": [
+   {
+    "name": "Drive",
+    "cols": 3,
+    "controls": [
+     { "type": "toggle", "label": "Ignition", "color": "red", "guard": true, "key": "i", "btn": 6 },
+     { "type": "button", "label": "Starter", "style": "start", "key": "s", "btn": 7 },
+     { "type": "button", "label": "Pit Limiter", "color": "blue", "key": "l", "btn": 1 },
+     { "type": "toggle", "label": "Lights", "color": "yellow", "key": "h", "btn": 2 },
+     { "type": "button", "label": "Flash", "color": "cyan", "key": "f", "btn": 3 },
+     { "type": "toggle", "label": "Wipers", "color": "cyan", "key": "w", "btn": 4 }
+    ]
+   },
+   {
+    "name": "Setup",
+    "cols": 2,
+    "controls": [
+     { "type": "encoder", "label": "TC", "color": "green", "key_minus": "1", "btn_minus": 10, "key_plus": "2", "btn_plus": 11 },
+     { "type": "encoder", "label": "ABS", "color": "amber", "key_minus": "3", "btn_minus": 12, "key_plus": "4", "btn_plus": 13 },
+     { "type": "encoder", "label": "Brake Bias", "color": "purple", "key_minus": "5", "btn_minus": 14, "key_plus": "6", "btn_plus": 15, "repeat": true },
+     { "type": "encoder", "label": "Engine Map", "color": "red", "key_minus": "7", "btn_minus": 16, "key_plus": "8", "btn_plus": 17 }
+    ]
+   },
+   {
+    "name": "Signals",
+    "cols": 3,
+    "controls": [
+     { "type": "button", "label": "Indicator L", "color": "amber", "key": "q", "btn": 5 },
+     { "type": "button", "label": "Hazard", "color": "red", "key": "z", "btn": 9 },
+     { "type": "button", "label": "Indicator R", "color": "amber", "key": "e", "btn": 8 },
+     { "type": "button", "label": "Radio", "color": "green", "key": "r", "btn": 18 },
+     { "type": "button", "label": "Camera", "color": "white", "key": "c", "btn": 28 },
+     { "type": "button", "label": "VR Reset", "color": "purple", "key": "space", "btn": 30 }
+    ]
+   },
+   {
+    "name": "Keyboard",
+    "cols": 3,
+    "controls": [
+     { "type": "button", "label": "Esc", "color": "red", "key": "esc" },
+     { "type": "button", "label": "Up", "color": "graphite", "key": "up", "btn": 21 },
+     { "type": "button", "label": "Enter", "color": "green", "key": "enter", "btn": 22 },
+     { "type": "button", "label": "Left", "color": "graphite", "key": "left", "btn": 24 },
+     { "type": "button", "label": "Down", "color": "graphite", "key": "down", "btn": 25 },
+     { "type": "button", "label": "Right", "color": "graphite", "key": "right", "btn": 26 }
+    ]
+   },
+   {
+    "name": "Sound",
+    "cols": 3,
+    "controls": [
+     { "type": "volume", "label": "Game", "icon": "gamepad", "color": "green", "apps": [ "ac2-win64", "assettocorsa", "acs.exe" ] },
+     { "type": "volume", "label": "PC", "color": "blue", "target": "master" },
+     { "type": "volume", "label": "YouTube", "color": "red", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ] }
+    ]
+   }
+  ]
+ }
+}

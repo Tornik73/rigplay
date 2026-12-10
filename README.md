@@ -1,5 +1,8 @@
 # RigPlay
 
+[![Download for Windows](https://img.shields.io/github/v/release/Tornik73/rigplay?label=Download%20RigPlay.exe&logo=windows)](https://github.com/Tornik73/rigplay/releases/latest)
+[![Support on Ko-fi](https://img.shields.io/badge/Support-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/yehorkotelevets)
+
 Turn an Android phone or an iPhone into a **sim racing button box** with a CarPlay-style interface.
 A small Python server runs on your Windows PC; the phone connects over Wi‑Fi and every tap becomes a key press in the game. It also shows what's playing on the PC and controls the volume of the PC, the game and YouTube separately.
 
@@ -19,7 +22,10 @@ A small Python server runs on your Windows PC; the phone connects over Wi‑Fi a
 - **Volume**: separate sliders for the PC, the game and the browser, the same as in the Windows Volume mixer.
 - **Works in the browser** or installed as a full-screen landscape app (PWA), on Android and iPhone. An optional Android wrapper app is included.
 - **No drivers needed**: presses are sent as real keyboard scan codes, so they work whatever input language is active. vJoy is optional.
-- **Auto-reload**: edit the config or code and the server restarts itself; the phone reconnects on its own.
+- **Layout editor on the phone**: add, move, resize and delete tiles, pages and apps without touching JSON. Every save is backed up.
+- **Game presets**: share a layout for a game as one small JSON file, or add one from the `presets` folder in two taps.
+- **Desktop app**: `RigPlay.exe` from [Releases](https://github.com/Tornik73/rigplay/releases/latest), no Python needed. Its window shows a QR code; scan it and you're connected.
+- **Auto-reload**: edit the config and the layout reloads at once; the phone reconnects on its own.
 
 ## How it works
 
@@ -31,10 +37,18 @@ A small Python server runs on your Windows PC; the phone connects over Wi‑Fi a
 ## Requirements
 
 - Windows 10 or 11 on the PC that runs the game
-- Python 3.10 or newer ([python.org](https://www.python.org/downloads/)); tick **Add python.exe to PATH** during setup
 - An Android phone with Chrome, or an iPhone with Safari (iOS 16.4 or newer), on the same network as the PC
+- Only when running from source: Python 3.10 or newer ([python.org](https://www.python.org/downloads/)); tick **Add python.exe to PATH** during setup
 
-## Quick start
+## Quick start (desktop app)
+
+1. Download **RigPlay.exe** from the [latest release](https://github.com/Tornik73/rigplay/releases/latest) and run it. Windows may show *"Windows protected your PC"* because the app isn't code-signed: click **More info → Run anyway**.
+2. When Windows asks about the firewall, allow **private networks**.
+3. Scan the QR code in the RigPlay window with the phone camera. That's it: the button box opens in Chrome.
+
+Settings, presets and backups live in `%APPDATA%\RigPlay` (**Open folder** in the window). To keep everything next to the exe instead (portable mode), put a `config.json` beside `RigPlay.exe`. Tick **Start with Windows** to have it ready whenever the PC is on.
+
+## Quick start (from source)
 
 1. **Get the code**: `git clone https://github.com/<you>/rigplay.git`, or download the ZIP from GitHub and unpack it.
 2. **Install dependencies**: double-click `install.bat`. It installs the packages for the same Python that `start.bat` uses and then checks the music and volume features.
@@ -118,9 +132,35 @@ The AC Rally app uses numpad keys for game functions (Ignition `Num7`, Starter `
 
 **Restart** is a macro for the AC Rally pause menu: `Esc` → 6 × `Down` (to *RESTART*) → `Enter` → `Up` (to *CONFIRM*) → `Enter`. If a game update changes the menu, adjust the macro (see below).
 
+## Customize on the phone
+
+Home screen → **Customize**. Icons start to jiggle, like on an iPhone:
+
+- **Drag** an app to reorder it, tap **−** to delete it, tap **+** to add a blank app, a preset from the PC, or a preset file from the phone.
+- **Tap an app** to edit its pages and tiles. Tap a tile to change its type, name, key, colour, icon and size; drag tiles to reorder; **Add Tile** at the end of the grid.
+- Tap the current page tab to rename it, change the number of columns, move, duplicate or delete it. **+** adds a page. Tap the app name for its icon, colour and sharing options.
+- The **Test** button next to a key sends it to the PC right away. Handy when the game's controls menu waits for you to press the key you want to bind.
+- **Done** saves to `config.json` on the PC (the previous version goes to `backups/`). **Cancel** throws your changes away. The clock button shows the history; tap a version to restore it.
+
+Shortcut: long-press the app name above the tabs to edit that app directly. To turn editing off (for example on a shared network), add `"editor": false` to `config.json`.
+
+## Presets: share a layout for a game
+
+A preset is one app (all its pages and tiles) in a small JSON file:
+
+```json
+{ "rigplay": "preset", "version": 1, "game": "Assetto Corsa Rally", "author": "you", "app": { "name": "AC Rally", "pages": [ ... ] } }
+```
+
+- **Export**: Customize → tap an app → tap its name → **Save as Preset on PC** (writes `presets/<name>.json`) or **Download Preset File**.
+- **Import**: Customize → **+** → pick one from *Presets on the PC* or **Import Preset File…**. A bare app or a whole `config.json` works too.
+- **Share**: send the file to a friend, or open a pull request that adds it to [`presets/`](presets/) so everyone gets it.
+
+Ready-made: [AC Rally](presets/ac-rally.json), [GT3](presets/gt3.json), [Music](presets/music.json).
+
 ## Configuration
 
-Everything lives in `config.json`. The server restarts automatically when you save it.
+Everything lives in `config.json`. The editor on the phone writes it for you, but you can also edit it by hand: the layout reloads as soon as you save, and a broken file is ignored (the old layout keeps working and the log says what's wrong).
 
 ```json
 {
@@ -193,7 +233,7 @@ Media keys always go to Windows, whichever window is focused: `volume_up`, `volu
 
 ## Server window and auto-reload
 
-- Keep `start.bat` running. When a `.py` file or `config.json` changes, the server restarts itself (exit code 3 tells `start.bat` to loop). When `index.html` changes, connected phones reload the page.
+- Keep `start.bat` running. When a `.py` file changes, the server restarts itself (exit code 3 tells `start.bat` to loop). When `config.json` changes, the layout reloads without a restart. When `index.html` or `editor.js` changes, connected phones reload the page.
 - Home screen → **Restart PC** restarts the server from the phone (tap twice).
 - Before a restart the server releases every held button, so nothing stays pressed in the game.
 
@@ -201,7 +241,9 @@ Media keys always go to Windows, whichever window is focused: `volume_up`, `volu
 
 | Problem | What to do |
 |---|---|
-| Phone can't open the page | Phone and PC must be on the same network (not a guest Wi‑Fi). Allow Python in the Windows firewall for private networks. |
+| Phone can't open the page | Phone and PC must be on the same network (not a guest Wi‑Fi). Allow RigPlay (or Python) in the Windows firewall for private networks, and make sure the Wi‑Fi is set to *Private* in Windows. |
+| RigPlay.exe says the port is busy | Another RigPlay (or `start.bat`) is already running. Close it first. |
+| Windows Defender / SmartScreen warns about RigPlay.exe | The exe isn't code-signed. Build it yourself with `build.bat` if you prefer. |
 | Tiles don't do anything in the game | Bind the key in the game first. Make sure the game window is focused (keyboard backend). |
 | "No media info" on the music card | Run `install.bat`; it ends by running `python media.py`, which lists the players Windows sees. |
 | Volume tile says "Not playing right now" | That app has no sound at the moment. Run `python mixer.py` while it plays to see its process name, and put it in `apps`. |
@@ -218,20 +260,39 @@ Errors from the music and volume features also appear in the server window, on l
 
 ```
 server.py          web server, WebSocket, routing presses, auto-reload
+desktop.py         the desktop app (RigPlay.exe): server + window with a QR code
+layout.py          layout editor API: validation, saving with backups, presets
+editor.js          the layout editor on the phone
 keys.py            Windows key sender (SendInput scan codes, media keys)
 media.py           "now playing" from Windows media sessions (winrt)
 mixer.py           master and per-app volume (pycaw)
 tls.py             local certificate authority + https certificate for the PWA
 index.html         the whole phone UI (single file, no build step)
 config.json        apps, pages and controls
+presets/           ready-made layouts for games (one app per file)
 pwa/               web app manifest, service worker, icons
 android/           optional Android wrapper app (Android Studio project)
 docs/screenshots/  images for this README
 install.bat        installs dependencies and checks the setup
 start.bat          runs the server and restarts it on request
+build.bat          builds dist\RigPlay.exe with PyInstaller
+.github/workflows/ builds RigPlay.exe on every pull request and publishes it on version tags
+```
+
+## Releases
+
+Push a version tag and GitHub Actions builds `RigPlay.exe`, runs a self-test and attaches the exe to a new release:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
 Run `python media.py` or `python mixer.py` on their own for diagnostics.
+
+## Support
+
+RigPlay is free. If it makes your rig better, you can [buy me a coffee on Ko-fi](https://ko-fi.com/yehorkotelevets) ☕
 
 ## Notes
 
