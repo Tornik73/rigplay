@@ -42,9 +42,11 @@ A small Python server runs on your Windows PC; the phone connects over Wi‑Fi a
 
 ## Quick start (desktop app)
 
-1. Download **RigPlay.exe** from the [latest release](https://github.com/Tornik73/rigplay/releases/latest) and run it. Windows may show *"Windows protected your PC"* because the app isn't code-signed: click **More info → Run anyway**.
-2. When Windows asks about the firewall, allow **private networks**.
-3. Scan the QR code in the RigPlay window with the phone camera. That's it: the button box opens in Chrome.
+1. Download **RigPlay-Setup.exe** from the [latest release](https://github.com/Tornik73/rigplay/releases/latest) and run it: **Next → Install**. Windows may show *"Windows protected your PC"* because the app isn't code-signed: click **More info → Run anyway**.
+2. The installer adds a Windows Firewall rule for RigPlay, a Start menu (and desktop) shortcut, and starts RigPlay.
+3. Scan the QR code in the RigPlay window with the phone camera. That's it: the button box opens in the phone's browser.
+
+No installer wanted? **RigPlay.exe** from the same release runs as is (allow it in the firewall prompt on first start). If the phone can't connect, check that Windows marks your Wi‑Fi as a *Private* network, or tick *Also allow on Public networks* in the installer.
 
 Settings, presets and backups live in `%APPDATA%\RigPlay` (**Open folder** in the window). To keep everything next to the exe instead (portable mode), put a `config.json` beside `RigPlay.exe`. Tick **Start with Windows** to have it ready whenever the PC is on.
 
@@ -276,12 +278,13 @@ docs/screenshots/  images for this README
 install.bat        installs dependencies and checks the setup
 start.bat          runs the server and restarts it on request
 build.bat          builds dist\RigPlay.exe with PyInstaller
+installer/         Inno Setup script for RigPlay-Setup.exe
 .github/workflows/ builds RigPlay.exe on every pull request and publishes it on version tags
 ```
 
 ## Releases
 
-Push a version tag and GitHub Actions builds `RigPlay.exe`, runs a self-test and attaches the exe to a new release:
+Push a version tag and GitHub Actions builds `RigPlay.exe`, runs a self-test, builds `RigPlay-Setup.exe` and attaches both to a new release:
 
 ```powershell
 git tag v1.0.0

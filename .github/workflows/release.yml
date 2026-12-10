@@ -1,4 +1,4 @@
-# Builds RigPlay.exe on Windows. Push a tag like v1.0.0 to publish it as a GitHub Release:
+# Builds RigPlay-Setup.exe (installer) and RigPlay.exe (portable) on Windows. Push a tag like v1.0.0 to publish it as a GitHub Release:
 #   git tag v1.0.0
 #   git push origin v1.0.0
 name: Build RigPlay.exe
@@ -44,14 +44,27 @@ jobs:
           Get-Content "$env:APPDATA\RigPlay\rigplay.log"
           if ($p.ExitCode -ne 0) { throw "self-test failed ($($p.ExitCode))" }
 
+      - name: Installer (RigPlay-Setup.exe)
+        shell: pwsh
+        run: |
+          $version = if ("${{ github.ref }}" -like "refs/tags/v*") { "${{ github.ref_name }}".TrimStart("v") } else { "0.0.0" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=$version" installer\rigplay.iss
+          if ($LASTEXITCODE -ne 0) { throw "installer build failed" }
+
       - uses: actions/upload-artifact@v7
         with:
           name: RigPlay
-          path: dist/RigPlay.exe
+          path: |
+            dist/RigPlay-Setup.exe
+            dist/RigPlay.exe
 
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: dist/RigPlay.exe
+          files: |
+            dist/RigPlay-Setup.exe
+            dist/RigPlay.exe
           generate_release_notes: true
