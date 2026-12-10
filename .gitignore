@@ -22,3 +22,8 @@ Thumbs.db
 backups/
 config.tmp
 pwa/rigplay.ico
+
+# RigPlay.exe build output (build.bat)
+build/
+dist/
+*.spec

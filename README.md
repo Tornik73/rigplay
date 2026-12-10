@@ -44,7 +44,8 @@ A small Python server runs on your Windows PC; the phone connects over Wi‑Fi a
 
 1. Download **RigPlay-Setup.exe** from the [latest release](https://github.com/Tornik73/rigplay/releases/latest) and run it: **Next → Install**. Windows may show *"Windows protected your PC"* because the app isn't code-signed: click **More info → Run anyway**.
 2. The installer adds a Windows Firewall rule for RigPlay, a Start menu (and desktop) shortcut, and starts RigPlay.
-3. Scan the QR code in the RigPlay window with the phone camera. That's it: the button box opens in the phone's browser.
+3. On the first start, tick the apps you want (only **Music** is ticked by default; AC Rally and GT3 are optional) and press **Continue**. You can add or change apps later on the phone.
+4. Scan the QR code in the RigPlay window with the phone camera. That's it: the button box opens in the phone's browser.
 
 No installer wanted? **RigPlay.exe** from the same release runs as is (allow it in the firewall prompt on first start). If the phone can't connect, check that Windows marks your Wi‑Fi as a *Private* network, or tick *Also allow on Public networks* in the installer.
 
@@ -58,14 +59,12 @@ Settings, presets and backups live in `%APPDATA%\RigPlay` (**Open folder** in th
 4. The window shows something like this:
    ```
    Open on your phone:  http://192.168.1.50:8765
-   Installable app:     https://192.168.1.50:8443
-   Phone certificate:   http://192.168.1.50:8765/ca.crt
    ```
-   plus a QR code for the first address.
+   plus a QR code for it. Scan it with the phone camera.
 
 ## Use it in the browser
 
-Open the first address (`http://<pc-ip>:8765`) in Chrome on the phone, or scan the QR code. The **PC** dot in the dock turns green when connected.
+Open the address (`http://<pc-ip>:8765`) in Chrome on the phone, or scan the QR code. The **PC** dot in the dock turns green when connected.
 
 - Hold the phone sideways. If it is upright or rotation is locked, the page turns itself sideways.
 - Home screen → **Full Screen** hides the browser bars.
@@ -76,6 +75,8 @@ That's all you need to play. Installing it as an app (next section) is optional.
 ## Install it as an app (PWA)
 
 Installed, it gets its own icon, opens full screen in landscape and has no browser bars. Chrome only installs apps from **https** addresses, so the server also runs on port `8443` with its own small certificate authority. You set this up once.
+
+Easiest way on Android: Home screen → **Install App** walks you through the steps below with buttons. On iPhone, use Home screen → **Add to Home** instead.
 
 1. **Install the certificate on the phone**
    - Open `http://<pc-ip>:8765/ca.crt` in Chrome. This downloads `RigPlay-CA.crt`.

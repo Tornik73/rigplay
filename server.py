@@ -41,15 +41,46 @@ DATA = data_dir()
 CONFIG_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].endswith(".json") else DATA / "config.json"
 
 
+HTTPS_PORT = None    # set by build() when HTTPS (the installable app) is on; sent to the phone
+FIRST_RUN = False   # True when this start created config.json (the window then asks which apps to set up)
+STARTER_APP = "Music"
+
+
 def first_run():
-    """RigPlay.exe on a new PC: copy the default config and presets out of the exe."""
+    """RigPlay.exe on a new PC: copy the default config and presets out of the exe.
+
+    The new config starts with only the Music app; the desktop window lets the user tick
+    which game presets to add (see starter_apps / set_apps).
+    """
+    global FIRST_RUN
     if CONFIG_PATH.exists():
         return
     import shutil
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(HERE / "config.json", CONFIG_PATH)
-    if (HERE / "presets").is_dir() and not (DATA / "presets").exists():
-        shutil.copytree(HERE / "presets", DATA / "presets")
+    presets = layout.preset_dir(CONFIG_PATH)
+    if (HERE / "presets").is_dir() and not presets.exists():
+        shutil.copytree(HERE / "presets", presets)
+    cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
+    music = [a for a in cfg.get("apps", []) if a.get("name") == STARTER_APP]
+    if music:
+        cfg["apps"] = music
+    layout.write(CONFIG_PATH, cfg)
+    FIRST_RUN = True
+
+
+def starter_apps():
+    """Presets the user can pick on first run: [(file, name, game)], Music first."""
+    items = [(p["file"], p["name"], p.get("game")) for p in layout.presets(CONFIG_PATH)]
+    return sorted(items, key=lambda p: (p[1] != STARTER_APP, p[1].lower()))
+
+
+def set_apps(files):
+    """Replace the apps in config.json with the given preset files (in that order)."""
+    apps = []
+    for f in files:
+        data = json.loads((layout.preset_dir(CONFIG_PATH) / f).read_text(encoding="utf-8"))
+        apps += layout.read_preset(data)
+    return layout.save(CONFIG_PATH, apps)
 
 
 # ---------------------------------------------------------------- output
@@ -171,6 +202,7 @@ class Box:
                 "haptics": self.cfg.get("haptics", True),
                 "backend": self.backend.kind,
                 "editor": self.cfg.get("editor", True),
+                "https_port": HTTPS_PORT,
                 "apps": self.cfg["apps"]}
 
     async def broadcast(self, msg):
@@ -506,6 +538,8 @@ def build():
     else:
         print(f"HTTPS (installable app): OFF ({tls.IMPORT_ERROR}) -> run install.bat")
 
+    global HTTPS_PORT
+    HTTPS_PORT = https_port if ctx else None
     print(f"Backend: {cfg.get('backend', 'keyboard')}")
     print(f"Config:  {CONFIG_PATH}")
     ip = lan_ip()
@@ -530,8 +564,7 @@ def main():
     app, info = build()
     show_address(info["url"])
     if info["https_url"]:
-        print(f"  Installable app:     {info['https_url']}")
-        print(f"  Phone certificate:   {info['ca_url']}   (install once, see README)\n")
+        print("  Want it as an app? On the phone: Home screen -> Install App.\n")
     asyncio.run(serve(app, info))
 
 

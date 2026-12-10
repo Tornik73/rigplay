@@ -137,12 +137,13 @@ def window(app, info, state):
         return b
 
     label(root, "RigPlay", 20, bold=True).pack()
-    label(root, "Scan with your phone camera to open the button box", 10, DIM).pack(pady=(0, 14))
+    body = tk.Frame(root, bg=BG)
+    label(body, "Scan with your phone camera to open the button box", 10, DIM).pack(pady=(0, 14))
 
     # QR code, drawn on a canvas (no image libraries needed)
     target = {"url": info["url"]}
     size = 264
-    qr_box = tk.Frame(root, bg="#ffffff", padx=14, pady=14)
+    qr_box = tk.Frame(body, bg="#ffffff", padx=14, pady=14)
     qr_box.pack()
     canvas = tk.Canvas(qr_box, width=size, height=size, bg="#ffffff", highlightthickness=0)
     canvas.pack()
@@ -161,7 +162,7 @@ def window(app, info, state):
 
     draw_qr()
 
-    addr = tk.Entry(root, justify="center", relief="flat", bg=BG, fg=TEXT, readonlybackground=BG,
+    addr = tk.Entry(body, justify="center", relief="flat", bg=BG, fg=TEXT, readonlybackground=BG,
                     font=(FONT, 15, "bold"), insertbackground=TEXT, highlightthickness=0)
     addr.pack(fill="x", pady=(14, 2))
 
@@ -172,37 +173,18 @@ def window(app, info, state):
         addr.configure(state="readonly")
     show_url()
 
-    status = tk.Frame(root, bg=BG)
+    status = tk.Frame(body, bg=BG)
     status.pack(pady=(2, 10))
     dot = tk.Canvas(status, width=10, height=10, bg=BG, highlightthickness=0)
     dot.pack(side="left", padx=(0, 6))
     status_text = label(status, "", 10, DIM)
     status_text.pack(side="left")
 
-    hint = label(root, "Phone and PC must be on the same Wi-Fi.\nIf the phone can't connect, allow RigPlay in Windows Firewall (Private networks).",
+    hint = label(body, "Phone and PC must be on the same Wi-Fi.\nTo install it as an app: on the phone, Home screen \u2192 Install App.",
                  9, DIM, justify="center")
     hint.pack(pady=(0, 12))
 
-    # the installable app (PWA) needs HTTPS and a one-time certificate on the phone
-    https_row = tk.Frame(root, bg=BG)
-    if info["https_url"]:
-        https_row.pack(pady=(0, 12))
-        mode = {"https": False}
-
-        def toggle_https():
-            mode["https"] = not mode["https"]
-            target["url"] = info["https_url"] if mode["https"] else info["url"]
-            switch.configure(text="Show the normal address" if mode["https"] else "Install as an app (HTTPS)…")
-            hint.configure(text=("First install the certificate on the phone:\n" + info["ca_url"] +
-                                 "\n(Settings › Security › Install a certificate › CA certificate)")
-                           if mode["https"] else hint_default)
-            draw_qr()
-            show_url()
-        hint_default = hint["text"]
-        switch = button(https_row, "Install as an app (HTTPS)…", toggle_https)
-        switch.pack()
-
-    row = tk.Frame(root, bg=BG)
+    row = tk.Frame(body, bg=BG)
     row.pack()
     button(row, "Open in browser", lambda: webbrowser.open(f"http://127.0.0.1:{info['port']}")).pack(side="left")
     button(row, "Open folder", lambda: open_path(server.DATA)).pack(side="left", padx=8)
@@ -212,15 +194,20 @@ def window(app, info, state):
     auto = autostart()
     if auto is not None:
         var = tk.BooleanVar(value=auto)
-        tk.Checkbutton(root, text="Start with Windows", variable=var, command=lambda: var.set(bool(autostart(var.get()))),
+        tk.Checkbutton(body, text="Start with Windows", variable=var, command=lambda: var.set(bool(autostart(var.get()))),
                        bg=BG, fg=TEXT, selectcolor=CARD, activebackground=BG, activeforeground=TEXT,
                        font=(FONT, 10), highlightthickness=0, bd=0).pack(pady=(12, 0))
 
-    support = label(root, "♥  Support RigPlay on Ko-fi", 9, DIM, cursor="hand2")
+    support = label(body, "♥  Support RigPlay on Ko-fi", 9, DIM, cursor="hand2")
     support.pack(pady=(14, 0))
     support.bind("<Button-1>", lambda e: webbrowser.open(SUPPORT_URL))
     support.bind("<Enter>", lambda e: support.configure(fg="#ff5e5b"))
     support.bind("<Leave>", lambda e: support.configure(fg=DIM))
+
+    if server.FIRST_RUN and not state["error"]:
+        welcome(root, label, button, body.pack)
+    else:
+        body.pack()
 
     def tick():
         if state["error"]:
@@ -245,6 +232,43 @@ def window(app, info, state):
     if MINIMIZED:
         root.iconify()
     root.mainloop()
+
+
+def welcome(root, label, button, done):
+    """First run: tick the apps to set up (only Music by default), then show the QR code."""
+    import tkinter as tk
+    page = tk.Frame(root, bg=BG)
+    page.pack()
+    label(page, "Which apps do you want on the phone?", 11).pack(pady=(4, 2))
+    label(page, "You can add or change apps later on the phone: Home › Customize.", 9, DIM).pack(pady=(0, 14))
+
+    picks = []
+    for file, name, game in server.starter_apps():
+        var = tk.BooleanVar(value=name == server.STARTER_APP)
+        row = tk.Frame(page, bg=CARD, padx=14, pady=8)
+        row.pack(fill="x", pady=3)
+        tk.Checkbutton(row, text=name, variable=var, bg=CARD, fg=TEXT, selectcolor=BG, activebackground=CARD,
+                       activeforeground=TEXT, font=(FONT, 11, "bold"), highlightthickness=0, bd=0,
+                       anchor="w").pack(fill="x")
+        if game:
+            label(row, game, 9, DIM, anchor="w").pack(fill="x", padx=(26, 0))
+        picks.append((file, var))
+
+    error = label(page, "", 9, RED)
+    error.pack(pady=(8, 0))
+
+    def go():
+        files = [f for f, v in picks if v.get()]
+        if not files:
+            error.configure(text="Pick at least one app.")
+            return
+        try:
+            server.set_apps(files)
+        except Exception as e:   # a broken preset file must not block the start
+            print(f"! first run: {type(e).__name__}: {e}", flush=True)
+        page.destroy()
+        done()
+    button(page, "Continue", go, primary=True).pack(pady=(10, 0))
 
 
 def open_path(p):

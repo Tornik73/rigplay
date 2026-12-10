@@ -14,34 +14,32 @@
      "name": "Stage",
      "cols": 4,
      "controls": [
-      { "type": "toggle", "label": "Ignition", "btn": 6, "key": "num7", "color": "red", "guard": true },
-      { "type": "button", "label": "Starter", "style": "start", "btn": 7, "key": "num8", "rows": 2 },
-      { "type": "button", "label": "Go / Enter", "key": "enter", "color": "green" },
-      { "type": "button", "label": "Restart", "color": "amber", "hold_ms": 30, "gap_ms": 30, "macro": [ "esc", 500, "down", "down", "down", "down", "down", "down", 250, "enter", 500, "up", 150, "enter" ] },
-      { "type": "toggle", "label": "Lights", "btn": 2, "key": "num4", "color": "yellow" },
-      { "type": "toggle", "label": "Wipers", "btn": 4, "key": "num5", "color": "cyan" },
-      { "type": "button", "label": "Recover", "btn": 19, "key": "num9", "color": "amber" }
+      { "type": "button", "label": "Go / Enter", "color": "green", "key": "enter" },
+      { "type": "button", "label": "Restart", "color": "amber", "macro": [ "esc", 500, "down", "down", "down", "down", "down", "down", 250, "enter", 500, "up", 150, "enter" ], "hold_ms": 30, "gap_ms": 30 },
+      { "type": "toggle", "label": "Lights", "color": "yellow", "key": "num4", "btn": 2 },
+      { "type": "toggle", "label": "Wipers", "color": "cyan", "key": "num5", "btn": 4 },
+      { "type": "button", "label": "Recover", "color": "amber", "key": "num9", "btn": 19 }
      ]
     },
     {
      "name": "Keyboard",
      "cols": 3,
      "controls": [
-      { "type": "button", "label": "Esc", "key": "esc", "color": "red" },
-      { "type": "button", "label": "Up", "key": "up", "color": "graphite" },
-      { "type": "button", "label": "Enter", "key": "enter", "color": "green" },
-      { "type": "button", "label": "Left", "key": "left", "color": "graphite" },
-      { "type": "button", "label": "Down", "key": "down", "color": "graphite" },
-      { "type": "button", "label": "Right", "key": "right", "color": "graphite" }
+      { "type": "button", "label": "Esc", "color": "red", "key": "esc" },
+      { "type": "button", "label": "Up", "color": "graphite", "key": "up" },
+      { "type": "button", "label": "Enter", "color": "green", "key": "enter" },
+      { "type": "button", "label": "Left", "color": "graphite", "key": "left" },
+      { "type": "button", "label": "Down", "color": "graphite", "key": "down" },
+      { "type": "button", "label": "Right", "color": "graphite", "key": "right" }
      ]
     },
     {
      "name": "Sound",
      "cols": 3,
      "controls": [
-      { "type": "volume", "label": "Game", "icon": "gamepad", "apps": [ "rally" ], "color": "green" },
-      { "type": "volume", "label": "PC", "target": "master", "color": "blue" },
-      { "type": "volume", "label": "YouTube", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ], "color": "red" }
+      { "type": "volume", "label": "Game", "icon": "gamepad", "color": "green", "apps": [ "rally" ] },
+      { "type": "volume", "label": "PC", "color": "blue", "target": "master" },
+      { "type": "volume", "label": "YouTube", "color": "red", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ] }
      ]
     }
    ]
@@ -55,55 +53,55 @@
      "name": "Drive",
      "cols": 3,
      "controls": [
-      { "type": "toggle", "label": "Ignition", "btn": 6, "key": "i", "color": "red", "guard": true },
-      { "type": "button", "label": "Starter", "style": "start", "btn": 7, "key": "s" },
-      { "type": "button", "label": "Pit Limiter", "btn": 1, "key": "l", "color": "blue" },
-      { "type": "toggle", "label": "Lights", "btn": 2, "key": "h", "color": "yellow" },
-      { "type": "button", "label": "Flash", "btn": 3, "key": "f", "color": "cyan" },
-      { "type": "toggle", "label": "Wipers", "btn": 4, "key": "w", "color": "cyan" }
+      { "type": "toggle", "label": "Ignition", "color": "red", "guard": true, "key": "i", "btn": 6 },
+      { "type": "button", "label": "Starter", "style": "start", "key": "s", "btn": 7 },
+      { "type": "button", "label": "Pit Limiter", "color": "blue", "key": "l", "btn": 1 },
+      { "type": "toggle", "label": "Lights", "color": "yellow", "key": "h", "btn": 2 },
+      { "type": "button", "label": "Flash", "color": "cyan", "key": "f", "btn": 3 },
+      { "type": "toggle", "label": "Wipers", "color": "cyan", "key": "w", "btn": 4 }
      ]
     },
     {
      "name": "Setup",
      "cols": 2,
      "controls": [
-      { "type": "encoder", "label": "TC", "btn_minus": 10, "btn_plus": 11, "key_minus": "1", "key_plus": "2", "color": "green", "span": 1 },
-      { "type": "encoder", "label": "ABS", "btn_minus": 12, "btn_plus": 13, "key_minus": "3", "key_plus": "4", "color": "amber", "span": 1 },
-      { "type": "encoder", "label": "Brake Bias", "btn_minus": 14, "btn_plus": 15, "key_minus": "5", "key_plus": "6", "color": "purple", "span": 1, "repeat": true },
-      { "type": "encoder", "label": "Engine Map", "btn_minus": 16, "btn_plus": 17, "key_minus": "7", "key_plus": "8", "color": "red", "span": 1 }
+      { "type": "encoder", "label": "TC", "color": "green", "key_minus": "1", "btn_minus": 10, "key_plus": "2", "btn_plus": 11 },
+      { "type": "encoder", "label": "ABS", "color": "amber", "key_minus": "3", "btn_minus": 12, "key_plus": "4", "btn_plus": 13 },
+      { "type": "encoder", "label": "Brake Bias", "color": "purple", "key_minus": "5", "btn_minus": 14, "key_plus": "6", "btn_plus": 15, "repeat": true },
+      { "type": "encoder", "label": "Engine Map", "color": "red", "key_minus": "7", "btn_minus": 16, "key_plus": "8", "btn_plus": 17 }
      ]
     },
     {
      "name": "Signals",
      "cols": 3,
      "controls": [
-      { "type": "button", "label": "Indicator L", "btn": 5, "key": "q", "color": "amber" },
-      { "type": "button", "label": "Hazard", "btn": 9, "key": "z", "color": "red" },
-      { "type": "button", "label": "Indicator R", "btn": 8, "key": "e", "color": "amber" },
-      { "type": "button", "label": "Radio", "btn": 18, "key": "r", "color": "green" },
-      { "type": "button", "label": "Camera", "btn": 28, "key": "c", "color": "white" },
-      { "type": "button", "label": "VR Reset", "btn": 30, "key": "space", "color": "purple" }
+      { "type": "button", "label": "Indicator L", "color": "amber", "key": "q", "btn": 5 },
+      { "type": "button", "label": "Hazard", "color": "red", "key": "z", "btn": 9 },
+      { "type": "button", "label": "Indicator R", "color": "amber", "key": "e", "btn": 8 },
+      { "type": "button", "label": "Radio", "color": "green", "key": "r", "btn": 18 },
+      { "type": "button", "label": "Camera", "color": "white", "key": "c", "btn": 28 },
+      { "type": "button", "label": "VR Reset", "color": "purple", "key": "space", "btn": 30 }
      ]
     },
     {
      "name": "Keyboard",
      "cols": 3,
      "controls": [
-      { "type": "button", "label": "Esc", "key": "esc", "color": "red" },
-      { "type": "button", "label": "Up", "btn": 21, "key": "up", "color": "graphite" },
-      { "type": "button", "label": "Enter", "btn": 22, "key": "enter", "color": "green" },
-      { "type": "button", "label": "Left", "btn": 24, "key": "left", "color": "graphite" },
-      { "type": "button", "label": "Down", "btn": 25, "key": "down", "color": "graphite" },
-      { "type": "button", "label": "Right", "btn": 26, "key": "right", "color": "graphite" }
+      { "type": "button", "label": "Esc", "color": "red", "key": "esc" },
+      { "type": "button", "label": "Up", "color": "graphite", "key": "up", "btn": 21 },
+      { "type": "button", "label": "Enter", "color": "green", "key": "enter", "btn": 22 },
+      { "type": "button", "label": "Left", "color": "graphite", "key": "left", "btn": 24 },
+      { "type": "button", "label": "Down", "color": "graphite", "key": "down", "btn": 25 },
+      { "type": "button", "label": "Right", "color": "graphite", "key": "right", "btn": 26 }
      ]
     },
     {
      "name": "Sound",
      "cols": 3,
      "controls": [
-      { "type": "volume", "label": "Game", "icon": "gamepad", "apps": [ "ac2-win64", "assettocorsa", "acs.exe" ], "color": "green" },
-      { "type": "volume", "label": "PC", "target": "master", "color": "blue" },
-      { "type": "volume", "label": "YouTube", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ], "color": "red" }
+      { "type": "volume", "label": "Game", "icon": "gamepad", "color": "green", "apps": [ "ac2-win64", "assettocorsa", "acs.exe" ] },
+      { "type": "volume", "label": "PC", "color": "blue", "target": "master" },
+      { "type": "volume", "label": "YouTube", "color": "red", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ] }
      ]
     }
    ]
@@ -118,8 +116,8 @@
      "cols": 3,
      "controls": [
       { "type": "nowplaying", "span": 2, "rows": 2 },
-      { "type": "volume", "label": "PC", "target": "master", "color": "blue" },
-      { "type": "volume", "label": "YouTube", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ], "color": "red" }
+      { "type": "volume", "label": "PC", "color": "blue", "target": "master" },
+      { "type": "volume", "label": "YouTube", "color": "red", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ] }
      ]
     }
    ]

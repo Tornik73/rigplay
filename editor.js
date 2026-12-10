@@ -144,6 +144,7 @@ document.head.appendChild(Object.assign(document.createElement("style"), { textC
 const EI = {
   pencil:  '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   share:   '<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  install: '<path d="M12 3v12M7.5 10.5L12 15l4.5-4.5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>',
   history: '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 8v4.5l3 2"/>',
   check:   '<path d="M5 12.5l4.5 4.5L19 7"/>',
   heart:   '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
@@ -799,25 +800,58 @@ window.render = function () {
   if (ED.app >= ED.draft.length) ED.app = 0;
   if (ED.mode === "home") editHome(); else editApp();
 };
-// Home gets a "Customize" icon after the other system icons
+// ---------------------------------------------------------------- install as an app (PWA)
+// Chrome only installs over HTTPS; the PC serves it on https_port with its own certificate.
+let installEvent = null;
+addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); installEvent = e;
+  if (!ED.on && cfg) renderHome();
+});
+addEventListener("appinstalled", () => { installEvent = null; });
+function canInstall() {
+  if (window.RigPlay || IOS || STANDALONE) return false;
+  if (location.protocol === "https:") return true;
+  return !!(cfg && cfg.https_port);
+}
+function installSheet() {
+  if (installEvent) { const e = installEvent; installEvent = null; e.prompt(); return; }
+  sheet({ title: "Install App", done: "", cancel: "Close", body(b) {
+    if (location.protocol === "https:") {
+      const g = group(b, null, "If the browser doesn't offer it, use the menu \u22ee \u2192 Install app or Add to Home screen.");
+      row(g, "Tap the menu \u22ee \u2192 Install app");
+      return;
+    }
+    action(group(b, "Step 1", "Lets the phone trust your PC. It was made on your PC just for RigPlay."),
+           "Download certificate", () => { location.href = "/ca.crt"; });
+    group(b, "Step 2", "Open Settings, search \u201ccertificate\u201d \u2192 Install a certificate \u2192 CA certificate \u2192 Install anyway \u2192 pick the downloaded rigplay file.").remove();
+    action(group(b, "Step 3", "The app opens over a secure connection. Then tap Install when Chrome offers it (or menu \u22ee \u2192 Install app)."),
+           "Open RigPlay app", () => { location.href = `https://${location.hostname}:${cfg.https_port}/`; });
+  } });
+}
+
+// Home gets "Install App" and "Customize" icons after the other system icons
 window.renderHome = function () {
   baseHome();
-  if (!cfg || cfg.editor === false) return;
+  if (!cfg) return;
   const home = $("home");
-  let pg = home.lastElementChild;
-  if (!pg || pg.children.length >= 8) {
-    pg = home.appendChild(el("div", "home-page"));
-    const n = home.children.length, old = document.querySelector(".dots");
-    if (old) old.remove();
-    const dots = el("div", "dots", Array.from({ length: n }, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join(""));
-    home.parentNode.appendChild(dots);
-    home.onscroll = () => { const k = Math.round(home.scrollLeft / home.clientWidth);
-      dots.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === k)); };
+  function add(name, icon, fn) {
+    let pg = home.lastElementChild;
+    if (!pg || pg.children.length >= 8) {
+      pg = home.appendChild(el("div", "home-page"));
+      const n = home.children.length, old = document.querySelector(".dots");
+      if (old) old.remove();
+      const dots = el("div", "dots", Array.from({ length: n }, (_, i) => `<i class="${i ? "" : "on"}"></i>`).join(""));
+      home.parentNode.appendChild(dots);
+      home.onscroll = () => { const k = Math.round(home.scrollLeft / home.clientWidth);
+        dots.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === k)); };
+    }
+    const h = pg.appendChild(el("div", "hicon"));
+    const ic = el("div", "app", esvg(icon)); ic.style.setProperty("--c", COLORS.graphite); ic.style.color = "#fff";
+    h.append(ic, el("div", "hname")); h.lastChild.textContent = name;
+    holdable(h, fn, () => {});
   }
-  const h = pg.appendChild(el("div", "hicon"));
-  const ic = el("div", "app", esvg("pencil")); ic.style.setProperty("--c", COLORS.graphite); ic.style.color = "#fff";
-  h.append(ic, el("div", "hname")); h.lastChild.textContent = "Customize";
-  holdable(h, () => enter("home"), () => {});
+  if (canInstall()) add("Install App", "install", installSheet);
+  if (cfg.editor !== false) add("Customize", "pencil", () => enter("home"));
 };
 // long-press the app name above the tabs: edit this app right away
 function hookTitle() {
