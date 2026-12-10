@@ -1,0 +1,128 @@
+{
+ "title": "Sim CarPlay",
+ "port": 8765,
+ "backend": "keyboard",
+ "vjoy_device": 1,
+ "pulse_ms": 80,
+ "haptics": true,
+ "apps": [
+  {
+   "name": "AC Rally",
+   "icon": "rally",
+   "pages": [
+    {
+     "name": "Stage",
+     "cols": 4,
+     "controls": [
+      { "type": "toggle", "label": "Ignition", "btn": 6, "key": "num7", "color": "red", "guard": true },
+      { "type": "button", "label": "Starter", "style": "start", "btn": 7, "key": "num8", "rows": 2 },
+      { "type": "button", "label": "Go / Enter", "key": "enter", "color": "green" },
+      { "type": "button", "label": "Restart", "color": "amber", "hold_ms": 30, "gap_ms": 30, "macro": [ "esc", 500, "down", "down", "down", "down", "down", "down", 250, "enter", 500, "up", 150, "enter" ] },
+      { "type": "toggle", "label": "Lights", "btn": 2, "key": "num4", "color": "yellow" },
+      { "type": "toggle", "label": "Wipers", "btn": 4, "key": "num5", "color": "cyan" },
+      { "type": "button", "label": "Recover", "btn": 19, "key": "num9", "color": "amber" }
+     ]
+    },
+    {
+     "name": "Keyboard",
+     "cols": 3,
+     "controls": [
+      { "type": "button", "label": "Esc", "key": "esc", "color": "red" },
+      { "type": "button", "label": "Up", "key": "up", "color": "graphite" },
+      { "type": "button", "label": "Enter", "key": "enter", "color": "green" },
+      { "type": "button", "label": "Left", "key": "left", "color": "graphite" },
+      { "type": "button", "label": "Down", "key": "down", "color": "graphite" },
+      { "type": "button", "label": "Right", "key": "right", "color": "graphite" }
+     ]
+    },
+    {
+     "name": "Sound",
+     "cols": 3,
+     "controls": [
+      { "type": "volume", "label": "Game", "icon": "gamepad", "apps": [ "rally" ], "color": "green" },
+      { "type": "volume", "label": "PC", "target": "master", "color": "blue" },
+      { "type": "volume", "label": "YouTube", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ], "color": "red" }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "GT3",
+   "icon": "car",
+   "color": "blue",
+   "pages": [
+    {
+     "name": "Drive",
+     "cols": 3,
+     "controls": [
+      { "type": "toggle", "label": "Ignition", "btn": 6, "key": "i", "color": "red", "guard": true },
+      { "type": "button", "label": "Starter", "style": "start", "btn": 7, "key": "s" },
+      { "type": "button", "label": "Pit Limiter", "btn": 1, "key": "l", "color": "blue" },
+      { "type": "toggle", "label": "Lights", "btn": 2, "key": "h", "color": "yellow" },
+      { "type": "button", "label": "Flash", "btn": 3, "key": "f", "color": "cyan" },
+      { "type": "toggle", "label": "Wipers", "btn": 4, "key": "w", "color": "cyan" }
+     ]
+    },
+    {
+     "name": "Setup",
+     "cols": 2,
+     "controls": [
+      { "type": "encoder", "label": "TC", "btn_minus": 10, "btn_plus": 11, "key_minus": "1", "key_plus": "2", "color": "green", "span": 1 },
+      { "type": "encoder", "label": "ABS", "btn_minus": 12, "btn_plus": 13, "key_minus": "3", "key_plus": "4", "color": "amber", "span": 1 },
+      { "type": "encoder", "label": "Brake Bias", "btn_minus": 14, "btn_plus": 15, "key_minus": "5", "key_plus": "6", "color": "purple", "span": 1, "repeat": true },
+      { "type": "encoder", "label": "Engine Map", "btn_minus": 16, "btn_plus": 17, "key_minus": "7", "key_plus": "8", "color": "red", "span": 1 }
+     ]
+    },
+    {
+     "name": "Signals",
+     "cols": 3,
+     "controls": [
+      { "type": "button", "label": "Indicator L", "btn": 5, "key": "q", "color": "amber" },
+      { "type": "button", "label": "Hazard", "btn": 9, "key": "z", "color": "red" },
+      { "type": "button", "label": "Indicator R", "btn": 8, "key": "e", "color": "amber" },
+      { "type": "button", "label": "Radio", "btn": 18, "key": "r", "color": "green" },
+      { "type": "button", "label": "Camera", "btn": 28, "key": "c", "color": "white" },
+      { "type": "button", "label": "VR Reset", "btn": 30, "key": "space", "color": "purple" }
+     ]
+    },
+    {
+     "name": "Keyboard",
+     "cols": 3,
+     "controls": [
+      { "type": "button", "label": "Esc", "key": "esc", "color": "red" },
+      { "type": "button", "label": "Up", "btn": 21, "key": "up", "color": "graphite" },
+      { "type": "button", "label": "Enter", "btn": 22, "key": "enter", "color": "green" },
+      { "type": "button", "label": "Left", "btn": 24, "key": "left", "color": "graphite" },
+      { "type": "button", "label": "Down", "btn": 25, "key": "down", "color": "graphite" },
+      { "type": "button", "label": "Right", "btn": 26, "key": "right", "color": "graphite" }
+     ]
+    },
+    {
+     "name": "Sound",
+     "cols": 3,
+     "controls": [
+      { "type": "volume", "label": "Game", "icon": "gamepad", "apps": [ "ac2-win64", "assettocorsa", "acs.exe" ], "color": "green" },
+      { "type": "volume", "label": "PC", "target": "master", "color": "blue" },
+      { "type": "volume", "label": "YouTube", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ], "color": "red" }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Music",
+   "icon": "music",
+   "color": "pink",
+   "pages": [
+    {
+     "name": "Music",
+     "cols": 3,
+     "controls": [
+      { "type": "nowplaying", "span": 2, "rows": 2 },
+      { "type": "volume", "label": "PC", "target": "master", "color": "blue" },
+      { "type": "volume", "label": "YouTube", "apps": [ "chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "browser.exe", "brave.exe" ], "color": "red" }
+     ]
+    }
+   ]
+  }
+ ]
+}

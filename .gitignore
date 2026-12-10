@@ -1,0 +1,19 @@
+# private certificate authority and server certificate (never commit ca.key)
+certs/
+
+# Python
+__pycache__/
+*.pyc
+
+# Android build output
+android/.gradle/
+android/.idea/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
